@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crop Recommendation Result</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            background-color: #f9f9f9;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Header Styles */
+        header {
+            background-color: #fff;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            width: 100%;
+            z-index: 1000;
+        }
+        
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 24px;
+            font-weight: 700;
+            color: #4CAF50;
+        }
+        
+        .logo i {
+            margin-right: 10px;
+            font-size: 28px;
+        }
+        
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+        
+        .nav-links li {
+            margin-left: 30px;
+        }
+        
+        .nav-links a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        
+        .nav-links a:hover {
+            color: #4CAF50;
+        }
+        
+        .btn {
+            display: inline-block;
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: background-color 0.3s;
+        }
+        
+        .btn:hover {
+            background-color: #45a049;
+        }
+        
+        .btn-large {
+            padding: 15px 30px;
+            font-size: 18px;
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            border: 2px solid #4CAF50;
+            color: #4CAF50;
+        }
+        
+        .btn-outline:hover {
+            background-color: #4CAF50;
+            color: white;
+        }
+        
+        .hamburger {
+            display: none;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        
+        /* Recommendation Result Section */
+        .recommendation-result {
+            padding: 150px 0 80px;
+        }
+        
+        .result-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        
+        .result-header h2 {
+            font-size: 36px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .result-header p {
+            font-size: 18px;
+            color: #666;
+        }
+        
+        .result-content {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            margin-bottom: 40px;
+        }
+        
+        .crop-card {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        
+        .crop-image {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .crop-image img {
+            width: 100%;
+            border-radius: 10px;
+            object-fit: cover;
+            height: 300px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .crop-details {
+            flex: 2;
+            min-width: 300px;
+        }
+        
+        .crop-details h3 {
+            font-size: 28px;
+            color: #4CAF50;
+            margin-bottom: 20px;
+        }
+        
+        .crop-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .stat-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .stat-item i {
+            color: #4CAF50;
+            font-size: 20px;
+            margin-top: 3px;
+        }
+        
+        .parameters-used {
+            margin-top: 50px;
+        }
+        
+        .parameters-used h3 {
+            font-size: 24px;
+            margin-bottom: 30px;
+            color: #333;
+        }
+        
+        .params-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        
+        .param-item {
+            background-color: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        
+        .param-label {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #555;
+        }
+        
+        .param-value {
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .param-bar {
+            height: 8px;
+            background-color: #ddd;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .param-fill {
+            height: 100%;
+            background-color: #4CAF50;
+        }
+        
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .action-buttons .btn-large {
+            margin-bottom: 10px;
+        }
+        
+        .action-buttons i {
+            margin-right: 10px;
+        }
+        
+        /* Footer Styles */
+        footer {
+            background-color: #333;
+            color: #fff;
+            padding: 60px 0 20px;
+        }
+        
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            margin-bottom: 40px;
+        }
+        
+        .footer-logo {
+            display: flex;
+            align-items: center;
+            font-size: 24px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 20px;
+        }
+        
+        .footer-logo i {
+            margin-right: 10px;
+            font-size: 28px;
+            color: #4CAF50;
+        }
+        
+        .footer-links ul {
+            list-style: none;
+        }
+        
+        .footer-links li {
+            margin-bottom: 10px;
+        }
+        
+        .footer-links a {
+            color: #ddd;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .footer-links a:hover {
+            color: #4CAF50;
+        }
+        
+        .footer-social {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .footer-social a {
+            color: #fff;
+            font-size: 20px;
+            transition: color 0.3s;
+        }
+        
+        .footer-social a:hover {
+            color: #4CAF50;
+        }
+        
+        .footer-bottom {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid #444;
+            color: #aaa;
+            font-size: 14px;
+        }
+        
+        /* Responsive Styles */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            
+            .hamburger {
+                display: block;
+            }
+            
+            .recommendation-result {
+                padding: 120px 0 60px;
+            }
+            
+            .crop-card {
+                flex-direction: column;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .action-buttons .btn-large {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="result-page">
+        <header>
+            <div class="container">
+                <nav>
+                    <div class="logo">
+                        <i class="fas fa-leaf"></i>
+                        <span>CropAdvise</span>
+                    </div>
+                    <ul class="nav-links">
+                        <li><a href="/">Home</a></li>
+                        <li><a href="/#features">Features</a></li>
+                        <li><a href="/#about">About</a></li>
+                        <li><a href="/recommend" class="btn">Get Recommendation</a></li>
+                    </ul>
+                    <div class="hamburger">
+                        <i class="fas fa-bars"></i>
+                    </div>
+                </nav>
+            </div>
+        </header>
+
+        <section class="recommendation-result">
+            <div class="container">
+                <div class="result-header">
+                    <h2>Recommended Crop</h2>
+                    <p>Based on your soil and weather conditions</p>
+                </div>
+                
+                <div class="result-content">
+                    <div class="crop-card">
+                        <div class="crop-image">
+                            <!-- Local image path - replace with your actual image -->
+                            <img src="/static/farming.jpg" alt="{{ crop }}">
+                            <!-- Fallback if local image doesn't load -->
+                            <noscript>
+                                <img src="https://source.unsplash.com/300x300/?agriculture,{{ crop }}" alt="{{ crop }}">
+                            </noscript>
+                        </div>
+                        <div class="crop-details">
+                            <h3>{{ crop }}</h3>
+                            <div class="crop-stats">
+                                <div class="stat-item">
+                                    <i class="fas fa-info-circle"></i>
+                                    <span>{{ info.description }}</span>
+                                </div>
+                                <div class="stat-item">
+                                    <i class="fas fa-calendar-alt"></i>
+                                    <span>Best Season: {{ info.season }}</span>
+                                </div>
+                                <div class="stat-item">
+                                    <i class="fas fa-tint"></i>
+                                    <span>Water Requirements: {{ info.water }}</span>
+                                </div>
+                                <div class="stat-item">
+                                    <i class="fas fa-mountain"></i>
+                                    <span>Soil Type: {{ info.soil }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="parameters-used">
+                        <h3>Parameters Used</h3>
+                        <div class="params-grid">
+                            <div class="param-item">
+                                <div class="param-label">Nitrogen (N)</div>
+                                <div class="param-value">{{ N }} kg/ha</div>
+                                <div class="param-bar">
+                                    <div class="param-fill" style="width: {{ (N/150)*100 }}%"></div>
+                                </div>
+                            </div>
+                            <div class="param-item">
+                                <div class="param-label">Phosphorus (P)</div>
+                                <div class="param-value">{{ P }} kg/ha</div>
+                                <div class="param-bar">
+                                    <div class="param-fill" style="width: {{ (P/145)*100 }}%"></div>
+                                </div>
+                            </div>
+                            <div class="param-item">
+                                <div class="param-label">Potassium (K)</div>
+                                <div class="param-value">{{ K }} kg/ha</div>
+                                <div class="param-bar">
+                                    <div class="param-fill" style="width: {{ (K/210)*100 }}%"></div>
+                                </div>
+                            </div>
+                            <div class="param-item">
+                                <div class="param-label">Soil pH</div>
+                                <div class="param-value">{{ ph }}</div>
+                                <div class="param-bar">
+                                    <div class="param-fill" style="width: {{ ((ph-5)/4)*100 }}%"></div>
+                                </div>
+                            </div>
+                            <div class="param-item">
+                                <div class="param-label">Rainfall</div>
+                                <div class="param-value">{{ rainfall }} mm</div>
+                                <div class="param-bar">
+                                    <div class="param-fill" style="width: {{ ((rainfall-500)/2500)*100 }}%"></div>
+                                </div>
+                            </div>
+                            <div class="param-item">
+                                <div class="param-label">Temperature</div>
+                                <div class="param-value">{{ temperature }} °C</div>
+                                <div class="param-bar">
+                                    <div class="param-fill" style="width: {{ ((temperature-8)/37)*100 }}%"></div>
+                                </div>
+                            </div>
+                            <div class="param-item">
+                                <div class="param-label">Humidity</div>
+                                <div class="param-value">{{ humidity }}%</div>
+                                <div class="param-bar">
+                                    <div class="param-fill" style="width: {{ humidity }}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="action-buttons">
+                    <a href="/recommend" class="btn btn-large">
+                        <i class="fas fa-redo"></i> Try Different Values
+                    </a>
+                    <a href="/" class="btn btn-large btn-outline">
+                        <i class="fas fa-home"></i> Back to Home
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <div class="container">
+                <div class="footer-content">
+                    <div class="footer-logo">
+                        <i class="fas fa-leaf"></i>
+                        <span>CropAdvise</span>
+                    </div>
+                    <div class="footer-links">
+                        <ul>
+                            <li><a href="/">Home</a></li>
+                            <li><a href="/#features">Features</a></li>
+                            <li><a href="/#about">About</a></li>
+                            <li><a href="/recommend">Recommendation</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-social">
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-linkedin"></i></a>
+                    </div>
+                </div>
+                <div class="footer-bottom">
+                    <p>&copy; 2023 CropAdvise. All rights reserved.</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+    <script>
+        // Mobile menu toggle
+        document.querySelector('.hamburger').addEventListener('click', function() {
+            document.querySelector('.nav-links').classList.toggle('active');
+        });
+        
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+    </script>
+</body>
+</html>
